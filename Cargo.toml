@@ -28,3 +28,10 @@ log = "0.4"
 [workspace]
 resolver = "2"
 members = [".", "crates/shared"]
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
