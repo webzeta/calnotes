@@ -1,0 +1,54 @@
+name: Build CalNotes APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Android SDK packages
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" "ndk;26.3.11579264"
+      - name: Install cargo-ndk
+        run: cargo install cargo-ndk --locked
+      - name: Build native library (arm64-v8a)
+        env:
+          ANDROID_NDK_HOME: ${{ env.ANDROID_HOME }}/ndk/26.3.11579264
+        run: |
+          cargo ndk -t arm64-v8a --platform 24 -o jniLibs build --release --lib
+          ls -lh jniLibs/arm64-v8a/
+      - name: Package APK (debug-signed)
+        run: |
+          BT="$ANDROID_HOME/build-tools/34.0.0"
+          "$BT/aapt2" link -o calnotes-unsigned.apk \
+            -I "$ANDROID_HOME/platforms/android-34/android.jar" \
+            --manifest android/AndroidManifest.xml \
+            --min-sdk-version 24 --target-sdk-version 34
+          mkdir -p apk-staging/lib/arm64-v8a
+          cp jniLibs/arm64-v8a/libcalnotes_pure_rust.so apk-staging/lib/arm64-v8a/
+          (cd apk-staging && zip -0 -r ../calnotes-unsigned.apk lib)
+          "$BT/zipalign" -f -p 4 calnotes-unsigned.apk calnotes-aligned.apk
+          keytool -genkeypair -keystore debug.keystore -storepass android -keypass android \
+            -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
+          "$BT/apksigner" sign --ks debug.keystore --ks-pass pass:android \
+            --key-pass pass:android --out calnotes.apk calnotes-aligned.apk
+          "$BT/apksigner" verify --verbose calnotes.apk
+          ls -lh calnotes.apk
+          unzip -l calnotes.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: calnotes-apk
+          path: calnotes.apk
