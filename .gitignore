@@ -1,0 +1,5 @@
+target/
+jniLibs/
+apk-staging/
+*.apk
+*.keystore
