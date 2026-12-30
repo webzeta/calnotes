@@ -1,5 +1,5 @@
 use calnotes_shared::{AppData, CalendarEvent, EventCategory, Note, ThemeKind};
-use egui::{Color32, CornerRadius, Margin, RichText, Stroke, Vec2, Visuals};
+use egui::{Color32, Rounding, Margin, RichText, Stroke, Vec2, Visuals};
 
 #[derive(PartialEq, Eq)]
 enum Tab {
@@ -63,9 +63,9 @@ impl CalNotesApp {
                 } else {
                     Color32::from_rgb(242, 242, 247)
                 };
-                visuals.widgets.noninteractive.rounding = CornerRadius::same(12);
-                visuals.widgets.inactive.rounding = CornerRadius::same(10);
-                visuals.widgets.active.rounding = CornerRadius::same(10);
+                visuals.widgets.noninteractive.rounding = Rounding::same(12.0);
+                visuals.widgets.inactive.rounding = Rounding::same(10.0);
+                visuals.widgets.active.rounding = Rounding::same(10.0);
                 visuals.selection.bg_fill = Color32::from_rgb(0, 122, 255);
             }
             ThemeKind::NeoBrutalism => {
@@ -77,7 +77,7 @@ impl CalNotesApp {
                 let stroke = Stroke::new(2.0, if self.data.dark_mode { Color32::WHITE } else { Color32::from_rgb(17, 17, 17) });
                 visuals.widgets.inactive.bg_stroke = stroke;
                 visuals.widgets.hovered.bg_stroke = stroke;
-                visuals.widgets.inactive.rounding = CornerRadius::same(4);
+                visuals.widgets.inactive.rounding = Rounding::same(4.0);
                 visuals.selection.bg_fill = Color32::from_rgb(255, 92, 56);
             }
             ThemeKind::Material3 => {
@@ -86,8 +86,8 @@ impl CalNotesApp {
                 } else {
                     Color32::from_rgb(244, 240, 250)
                 };
-                visuals.widgets.inactive.rounding = CornerRadius::same(20);
-                visuals.widgets.active.rounding = CornerRadius::same(20);
+                visuals.widgets.inactive.rounding = Rounding::same(20.0);
+                visuals.widgets.active.rounding = Rounding::same(20.0);
                 visuals.selection.bg_fill = Color32::from_rgb(79, 55, 139);
             }
             ThemeKind::Glassmorphism => {
@@ -96,7 +96,7 @@ impl CalNotesApp {
                 } else {
                     Color32::from_rgba_unmultiplied(221, 231, 240, 240)
                 };
-                visuals.widgets.inactive.rounding = CornerRadius::same(14);
+                visuals.widgets.inactive.rounding = Rounding::same(14.0);
                 visuals.selection.bg_fill = Color32::from_rgb(15, 76, 129);
             }
         }
@@ -116,7 +116,7 @@ impl eframe::App for CalNotesApp {
 
         // Top Navigation Bar
         egui::TopBottomPanel::top("top_bar")
-            .frame(egui::Frame::side_top_panel(&ctx.style()).inner_margin(Margin::symmetric(12, 10)))
+            .frame(egui::Frame::side_top_panel(&ctx.style()).inner_margin(Margin::symmetric(12.0, 10.0)))
             .show(ctx, |ui| {
                 ui.horizontal(|ui| {
                     ui.heading(RichText::new("CalNotes").strong());
